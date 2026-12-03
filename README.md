@@ -67,11 +67,18 @@ A área responsável de um risco é opcional. As classes estão no pacote `com.c
 
 ## API
 
-Após iniciar a aplicação, estão disponíveis os cadastros, consultas por ID e listagens de:
+Após iniciar a aplicação, estão disponíveis os cadastros, consultas por ID e pesquisas paginadas de:
 
 - `http://localhost:8080/api/categorias-risco`
 - `http://localhost:8080/api/areas-responsaveis`
 - `http://localhost:8080/api/riscos`
+
+As listagens de categorias e riscos devolvem `PaginaResponse` (`conteudo`, `pagina`, `tamanho`, …), não um array cru. Também há `PUT`/`DELETE`, alteração de status e ajuste de probabilidade:
+
+- `PUT /api/riscos/{id}` — altera descrição, impacto, limite, categoria e área (não altera código, probabilidade nem status)
+- `PUT /api/riscos/{id}/status` — ativa ou inativa
+- `POST /api/riscos/{id}/probabilidade/aumentos` e `.../reducoes` — reavaliação (análogo a entrada/saída de estoque)
+- `DELETE /api/categorias-risco/{id}` — `409` se a categoria ainda tiver riscos
 
 Os contratos usam DTOs, validação de entrada e respostas de erro padronizadas.
 

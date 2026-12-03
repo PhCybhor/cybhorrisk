@@ -5,3 +5,5 @@ databaseChangeLog:
       file: db/changelog/changes/002-create-risco.yaml
   - include:
       file: db/changelog/changes/003-area-responsavel-e-limite-tolerancia.yaml
+  - include:
+      file: db/changelog/changes/004-unique-nome-categoria-risco.yaml

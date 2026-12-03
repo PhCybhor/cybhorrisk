@@ -70,6 +70,22 @@ class RiscoTest {
     }
 
     @Test
+    void deveAlterarCamposEditaveisSemMudarCodigoNemProbabilidade() {
+        Risco risco = novoRisco("3.000", "12.90");
+        BigDecimal probabilidadeOriginal = risco.getProbabilidade();
+
+        risco.alterarDescricao("Nova descrição");
+        risco.alterarImpactoFinanceiro(new BigDecimal("20.00"));
+        risco.alterarLimiteTolerancia(new BigDecimal("5.00"));
+
+        assertEquals("Nova descrição", risco.getDescricao());
+        assertEquals(0, new BigDecimal("20.00").compareTo(risco.getImpactoFinanceiro()));
+        assertEquals(0, new BigDecimal("5.00").compareTo(risco.getLimiteTolerancia()));
+        assertEquals("RSK-0001", risco.getCodigo());
+        assertEquals(0, probabilidadeOriginal.compareTo(risco.getProbabilidade()));
+    }
+
+    @Test
     void deveAlterarOStatusPorComportamentoExplicito() {
         Risco risco = novoRisco("3.000", "12.90");
 
