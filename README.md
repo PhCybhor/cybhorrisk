@@ -1,138 +1,74 @@
 # Cybhor Risk
 
-API didática de **gerenciadora de risco**, desenvolvida no padrão da disciplina de Programação (Spring Boot 2026), a partir do projeto de referência [suporteos2026](https://github.com/jeffersonarpasserini/suporteos2026).
+API didática de **gerenciadora de risco**, no padrão da disciplina de Programação (Spring Boot 2026), a partir do [suporteos2026](https://github.com/jeffersonarpasserini/suporteos2026).
 
-## Domínio
-
-- Categoria de risco: classificação dos eventos (tecnológico, operacional, conformidade).
-- Risco: evento identificado por código único, com probabilidade e impacto financeiro.
-- Área responsável: setor opcional que acompanha o risco.
-
-## Requisitos
-
-- Java 21
-- Git
-- IntelliJ IDEA (Ultimate é o caminho principal do curso; o Spring Initializr também funciona)
-- Docker Desktop, utilizado nas aulas de PostgreSQL e containerização
+Paridade das aulas **08–17**. Como apresentar: [docs/APRESENTACAO.md](docs/APRESENTACAO.md). Tema: [docs/tema-do-projeto.md](docs/tema-do-projeto.md).
 
 ## Correspondência com o curso
-
-O `suporteos2026` demonstra controle de produtos por grupos. Este projeto mantém a mesma estrutura conceitual, trocando o tema:
 
 ```text
 GrupoProduto  -> CategoriaRisco
 Produto       -> Risco
 Fornecedor    -> AreaResponsavel
+Cliente       -> ParteInteressada
+Colaborador   -> Analista
+Venda         -> PlanoMitigacao
 ```
 
-- [Consultar o tema do projeto](docs/tema-do-projeto.md)
+## Requisitos
 
-## Executando o projeto
+- Java 21, Maven Wrapper, Docker, IntelliJ IDEA
+- Segredos apenas no `.env` local (não versionado). Modelo: `.env.example`
 
-Na primeira execução, copie `.env.example` para `.env`, preencha `DB_DEV_PASSWORD` e `DB_TEST_PASSWORD` e mantenha esse arquivo fora do Git.
+## Executar
 
-Com Docker Desktop:
-
-```powershell
-Copy-Item .env.example .env
+```bash
+cp .env.example .env   # se ainda não existir; preencha senhas e JWT_SECRET
 docker compose up -d
 ```
 
-O `docker-compose.yml` sobe o PostgreSQL e cria os bancos `cybhorrisco_dev`, `cybhorrisco_test`, `cybhorrisco_diff` e `cybhorrisco_reference`, com o usuário `cybhor_app`. Sem Docker, crie esses bancos manualmente.
+No IntelliJ: Run → **Cybhor Risk (dev)** (profile `dev`).
 
-No Windows:
+- Health: http://localhost:8080/api/health
+- Swagger: http://localhost:8080/swagger-ui.html
+- Postgres: `localhost:5432`, user `cybhor_app`, DB `cybhorrisco_dev` (senha = `DB_DEV_PASSWORD` do `.env`)
 
-```powershell
-Copy-Item .env.example .env
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
-```
+Admin inicial: `INITIAL_ADMIN_ENABLED=true` só na primeira subida; depois `false`. Credenciais = variáveis `INITIAL_ADMIN_*` do `.env`.
 
-No macOS ou Linux:
+## API (visão geral)
 
-```bash
-cp .env.example .env
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-```
+- `/api/categorias-risco`, `/api/riscos`, `/api/areas-responsaveis`
+- `/api/pessoas`, `/api/parteInteressadas`, `/api/analistaes`, `/api/planoMitigacaos`
+- `/api/autenticacao`, `/api/contas-acesso`, `/api/auditoria-seguranca`
 
-Com a aplicação iniciada, acesse <http://localhost:8080/api/health>. A resposta esperada é `OK`.
+Negócio exige `Authorization: Bearer <token>` (exceto health, OpenAPI e login/refresh/logout).
 
-## Modelo de domínio
+## Postman (importação rápida)
 
-```text
-CategoriaRisco 1 ─────── N Risco
-AreaResponsavel  1 ─────── N Risco
-```
+No Postman: **Import → Link** e cole a URL do JSON:
 
-A área responsável de um risco é opcional. As classes estão no pacote `com.curso.cybhorrisco.domain`, são mapeadas com JPA e preservam as regras de negócio. O Liquibase cria e versiona o esquema; o Hibernate apenas o valida. Os profiles `dev`, `test` e `prod` usam PostgreSQL, sem H2.
+https://raw.githubusercontent.com/PhCybhor/cybhorrisk/feature/paridade-aula-08-17/postman/Cybhor-Risk-API-completa.postman_collection.json
 
-## API
+Arquivo local: [postman/Cybhor-Risk-API-completa.postman_collection.json](postman/Cybhor-Risk-API-completa.postman_collection.json) (Import → File). Ajuste `adminPassword` para a senha do `.env`.
 
-Após iniciar a aplicação, estão disponíveis os cadastros, consultas por ID e listagens de:
-
-- `http://localhost:8080/api/categorias-risco`
-- `http://localhost:8080/api/areas-responsaveis`
-- `http://localhost:8080/api/riscos`
-
-Os contratos usam DTOs, validação de entrada e respostas de erro padronizadas.
-
-### Exemplo de cadastro de categoria
-
-```json
-POST /api/categorias-risco
-{
-  "nome": "Tecnológico"
-}
-```
-
-### Exemplo de cadastro de área
-
-```json
-POST /api/areas-responsaveis
-{
-  "nome": "Tecnologia da Informação",
-  "sigla": "TI"
-}
-```
-
-### Exemplo de cadastro de risco
-
-```json
-POST /api/riscos
-{
-  "codigo": "RSK-0001",
-  "descricao": "Indisponibilidade do sistema de autenticação",
-  "probabilidade": 20.000,
-  "impactoFinanceiro": 15000.00,
-  "limiteTolerancia": 5000.00,
-  "categoriaId": 1,
-  "areaId": 1
-}
-```
-
-A exposição devolvida na resposta é `probabilidade × impactoFinanceiro`.
-
-## Executando os testes
-
-Os testes de persistência acessam `cybhorrisco_test` e leem `DB_TEST_PASSWORD` do `.env` local. Os testes unitários e da camada web não dependem de uma porta HTTP aberta.
-
-No Windows:
-
-```powershell
-.\mvnw.cmd test
-```
-
-No macOS ou Linux:
+## Testes
 
 ```bash
 ./mvnw test
+./mvnw clean verify
 ```
 
-## Organização das camadas
+## Tags
 
-O projeto segue o recorte das aulas 03 a 07 do curso:
-
-- `domain`: regras de negócio em Java, com JPA
-- `repository`: Spring Data JPA
-- `application`: serviços transacionais
-- `api`: controllers REST, DTOs, mapeadores e tratamento de erros
-- `db/changelog`: evolução do esquema com Liquibase
+```text
+aula-08-crud-paginacao-probabilidade
+aula-09-openapi
+aula-10-planos-mitigacao
+aula-11-concorrencia
+aula-12-autenticacao-http-basic
+aula-13-jwt
+aula-14-autorizacao
+aula-15-testes-cobertura
+aula-16-refresh-token
+aula-17-auditoria-seguranca
+```

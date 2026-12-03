@@ -1,0 +1,1994 @@
+{
+  "info": {
+    "_postman_id": "c7b40r15-2026-aula-17-cybhor-risco",
+    "name": "Cybhor Risk - API completa",
+    "description": "Coleção completa Cybhor Risk (paridade aulas 08–17).\n\nPré-requisitos: app em http://localhost:8080 (profile dev), INITIAL_ADMIN_ENABLED=true na primeira subida, JWT_SECRET e senhas no .env.\nExecute na ordem pelo Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "adminLogin",
+      "value": "administrador",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "defina-a-mesma-senha-do-env",
+      "type": "string"
+    },
+    {
+      "key": "authLogin",
+      "value": "operador.postman",
+      "type": "string"
+    },
+    {
+      "key": "authPassword",
+      "value": "senha-didatica-postman-2026",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authPessoaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authContaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authCpf",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoriaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoriaNome",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "areaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "areaSigla",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "riscoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "riscoCodigo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pessoaParteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "parteInteressadaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pessoaAnalistaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "analistaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "matriculaAnalista",
+      "value": ""
+    },
+    {
+      "key": "planoMitigacaoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemPlanoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "planoCancelamentoId",
+      "value": ""
+    },
+    {
+      "key": "cpfParteInteressada",
+      "value": ""
+    },
+    {
+      "key": "cpfAnalista",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Tempo de resposta inferior a 2 segundos', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Infraestrutura",
+      "description": "Verifica se a aplicação está disponível antes dos cenários de negócio.",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health",
+            "description": "Confirma que a aplicação recebeu e processou a requisição HTTP."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Corpo OK', function () {",
+                  "    pm.expect(pm.response.text()).to.eql('OK');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Documento OpenAPI JSON",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v3/api-docs",
+            "description": "Obtém o contrato OpenAPI processável por ferramentas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Contrato identificado', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.info.title).to.eql('Cybhor Risk API');",
+                  "    pm.expect(body.paths).to.have.property('/api/riscos/{id}');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Documento OpenAPI YAML",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v3/api-docs.yaml",
+            "description": "Obtém o mesmo contrato no formato YAML."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Documento YAML contém o título', function () {",
+                  "    pm.expect(pm.response.text()).to.include('Cybhor Risk API');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Autorização e ciclo de tokens",
+      "description": "O administrador inicial vem das variáveis de ambiente. Seu JWT cria a conta OPERADOR; depois o par de tokens operacional é renovado, revogado e testado.",
+      "item": [
+        {
+          "name": "Login do administrador e salvar JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Administrador autenticado com 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.collectionVariables.set('accessToken', body.accessToken);",
+                  "    pm.collectionVariables.set('adminAccessToken', body.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', body.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminLogin}}\",\n  \"senha\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/autenticacao/login"
+          }
+        },
+        {
+          "name": "Cadastrar pessoa da conta",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = String(Date.now()).slice(-9).padStart(9, '1');",
+                  "function digito(numeros, peso) {",
+                  "    let soma = 0;",
+                  "    for (let i = 0; i < numeros.length; i++) soma += Number(numeros[i]) * (peso - i);",
+                  "    const resto = soma % 11;",
+                  "    return resto < 2 ? 0 : 11 - resto;",
+                  "}",
+                  "const d1 = digito(base, 10);",
+                  "const cpf = base + d1 + digito(base + d1, 11);",
+                  "pm.collectionVariables.set('authCpf', cpf);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Pessoa da conta criada com 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('authPessoaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Operador Postman\",\n  \"email\": \"operador.{{$timestamp}}@example.com\",\n  \"cpf\": \"{{authCpf}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/pessoas"
+          }
+        },
+        {
+          "name": "Cadastrar conta OPERADOR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Conta criada com 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Resposta não expõe senha', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).not.to.have.property('senha');",
+                  "    pm.expect(body).not.to.have.property('senhaHash');",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('authContaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pessoaId\": {{authPessoaId}},\n  \"login\": \"{{authLogin}}\",\n  \"senha\": \"{{authPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/contas-acesso"
+          }
+        },
+        {
+          "name": "Login do OPERADOR e substituir JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login realizado com 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Token Bearer recebido', function () {",
+                  "    pm.expect(body.tokenType).to.eql('Bearer');",
+                  "    pm.expect(body.accessToken.split('.')).to.have.lengthOf(3);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('accessToken', body.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', body.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{authLogin}}\",\n  \"senha\": \"{{authPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/autenticacao/login"
+          }
+        },
+        {
+          "name": "Consultar minha conta autenticada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/contas-acesso/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('JWT Bearer autenticou com 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "OPERADOR não pode criar outra conta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pessoaId\": {{authPessoaId}},\n  \"login\": \"conta.proibida\",\n  \"senha\": \"{{authPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/contas-acesso"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('OPERADOR recebe 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Renovar o par de tokens",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/autenticacao/refresh",
+            "description": "Troca o refresh token atual por um novo. O token anterior torna-se inutilizável."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Par renovado com 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.refreshToken).to.be.a('string').and.not.empty;",
+                  "    pm.collectionVariables.set('accessToken', body.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', body.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout da sessão atual",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/autenticacao/logout",
+            "description": "Revoga toda a família da sessão. A resposta não revela se o token existia."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout concluído com 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh revogado deve falhar",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/autenticacao/refresh",
+            "description": "Comprova que o logout impede a renovação, embora o access token atual ainda possa ser aceito até expirar."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Refresh revogado recebe 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Preparação dos cadastros",
+      "description": "Cria os recursos utilizados pelas demais requisições e captura seus identificadores.",
+      "item": [
+        {
+          "name": "Cadastrar categoria de risco",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('categoriaNome', 'Categoria Postman ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Location informado', function () {",
+                  "    pm.response.to.have.header('Location');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('categoriaId', body.id);",
+                  "pm.test('Categoria criado e ativo', function () {",
+                  "    pm.expect(body.nome).to.eql(pm.collectionVariables.get('categoriaNome'));",
+                  "    pm.expect(body.status).to.eql('ATIVO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Categoria Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/categorias-risco",
+            "description": "Cria um grupo ativo com nome único."
+          }
+        },
+        {
+          "name": "Cadastrar área responsável",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function digito(base) { let peso = base.length - 7; let soma = 0; for (const c of base) { soma += Number(c) * peso--; if (peso === 1) peso = 9; } const resto = soma % 11; return resto < 2 ? 0 : 11 - resto; }",
+                  "let base = String(Date.now()).slice(-12); if ([...base].every(c => c === base[0])) base = '123456780001';",
+                  "pm.collectionVariables.set('areaSigla', base + digito(base) + digito(base + digito(base)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('areaId', body.id);",
+                  "pm.test('Área responsável criado', function () {",
+                  "    pm.expect(body.sigla).to.eql(pm.collectionVariables.get('areaSigla'));",
+                  "    pm.expect(body.status).to.eql('ATIVO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Área Postman\",\n  \"sigla\": \"{{areaSigla}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/areas-responsaveis",
+            "description": "Cria um área responsável com SIGLA fictício de 14 dígitos."
+          }
+        },
+        {
+          "name": "Cadastrar risco",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('riscoCodigo', 'POSTMAN-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('riscoId', body.id);",
+                  "pm.test('Risco criado com relacionamentos', function () {",
+                  "    pm.expect(body.codigoBarras).to.eql(pm.collectionVariables.get('riscoCodigo'));",
+                  "    pm.expect(String(body.categoriaId)).to.eql(String(pm.collectionVariables.get('categoriaId')));",
+                  "    pm.expect(String(body.areaId)).to.eql(String(pm.collectionVariables.get('areaId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{riscoCodigo}}\",\n  \"descricao\": \"Risco criado pelo Postman\",\n  \"probabilidade\": 20.0,\n  \"impactoFinanceiro\": 15000.0,\n  \"limiteTolerancia\": 5000.0,\n  \"categoriaId\": \"{{categoriaId}}\",\n  \"areaId\": \"{{areaId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/riscos",
+            "description": "Cria um risco associado ao grupo e ao área responsável criados anteriormente."
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Consultas por identificador e listagem",
+      "item": [
+        {
+          "name": "Buscar categoria por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/categorias-risco/{{categoriaId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 e ID correto', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(String(pm.response.json().id)).to.eql(String(pm.collectionVariables.get('categoriaId')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar área responsável por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/areas-responsaveis/{{areaId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 e ID correto', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(String(pm.response.json().id)).to.eql(String(pm.collectionVariables.get('areaId')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar areas-responsaveis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/areas-responsaveis"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 e resposta em lista', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar risco por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/riscos/{{riscoId}}",
+            "description": "Retorna os dados usados para preencher uma tela de alteração."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 e representação completa', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(String(body.id)).to.eql(String(pm.collectionVariables.get('riscoId')));",
+                  "    pm.expect(body).to.have.property('categoriaId');",
+                  "    pm.expect(body).to.have.property('areaId');",
+                  "    pm.expect(body).to.have.property('saldoProbabilidade');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Alterações e status",
+      "item": [
+        {
+          "name": "Alterar categoria com PUT",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"{{categoriaNome}} alterado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/categorias-risco/{{categoriaId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 e nome alterado', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().nome).to.include('alterado');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inativar categoria",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INATIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/categorias-risco/{{categoriaId}}/status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Categoria inativo', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().status).to.eql('INATIVO');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reativar categoria",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ATIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/categorias-risco/{{categoriaId}}/status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Categoria ativo', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().status).to.eql('ATIVO');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alterar risco com PUT",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Risco alterado pelo Postman\",\n  \"impactoFinanceiro\": 18000.0,\n  \"limiteTolerancia\": 6000.0,\n  \"categoriaId\": \"{{categoriaId}}\",\n  \"areaId\": \"{{areaId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/riscos/{{riscoId}}",
+            "description": "Altera campos cadastrais sem modificar código, saldo ou status."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Risco alterado', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().descricao).to.eql('Risco alterado pelo Postman');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inativar risco",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INATIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/riscos/{{riscoId}}/status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Risco inativo', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().status).to.eql('INATIVO');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reativar risco",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ATIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/riscos/{{riscoId}}/status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Risco ativo', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().status).to.eql('ATIVO');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Movimentações de probabilidade",
+      "item": [
+        {
+          "name": "Aumentar probabilidade",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 5.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/riscos/{{riscoId}}/probabilidade/aumentos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Saldo passou para 15', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(Number(pm.response.json().saldoProbabilidade)).to.eql(15);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reduzir probabilidade",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 3.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/riscos/{{riscoId}}/probabilidade/reducoes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Saldo passou para 13', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(Number(pm.response.json().saldoProbabilidade)).to.eql(13);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 - Pesquisas, filtros e paginação",
+      "item": [
+        {
+          "name": "Pesquisar categorias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/categorias-risco?nome=Postman&status=ATIVO&page=0&size=20&sort=nome,asc",
+            "description": "Exemplo com nome, status, paginação e ordenação. Todos os parâmetros são opcionais."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Página de categorias retornada', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.conteudo).to.be.an('array');",
+                  "    pm.expect(body).to.have.property('totalElementos');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pesquisar riscos com todos os filtros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/riscos?descricao=Postman&status=ATIVO&categoriaId={{categoriaId}}&areaId={{areaId}}&abaixoProbabilidadeMinimo=false&page=0&size=20&sort=descricao,asc",
+            "description": "Exemplo combinando descrição, status, relacionamentos, indicador de probabilidade, página e ordenação."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Página de riscos retornada', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.conteudo).to.be.an('array');",
+                  "    pm.expect(body).to.have.property('pagina', 0);",
+                  "    pm.expect(body).to.have.property('totalPaginas');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 - Cenários de erro",
+      "description": "Confirma o contrato padronizado de erros sem alterar os recursos válidos do fluxo.",
+      "item": [
+        {
+          "name": "Risco inexistente retorna 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/riscos/9223372036854775807"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 e ApiError', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Quantidade zero retorna 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/riscos/{{riscoId}}/probabilidade/reducoes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 e erro no campo quantidade', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.fields).to.have.property('quantidade');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Categoria duplicado retorna 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"{{categoriaNome}} alterado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/categorias-risco"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "    pm.expect(pm.response.json().status).to.eql(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 - Pessoas, parte interessadas, analistaes e planos",
+      "description": "Exercita a composição de papéis, CPF, a relação Plano-Item-Risco e a baixa transacional de probabilidade.",
+      "item": [
+        {
+          "name": "Cadastrar pessoa da parte interessada",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function cpf(base) { function dv(s, peso) { let soma = 0; for (const c of s) soma += Number(c) * peso--; const r = soma % 11; return r < 2 ? 0 : 11 - r; } const d1 = dv(base, 10); return base + d1 + dv(base + d1, 11); }",
+                  "let base = String(Date.now()).slice(-9); if ([...base].every(c => c === base[0])) base = '123456789';",
+                  "pm.collectionVariables.set('cpfParteInteressada', cpf(base));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Pessoa parte interessada criada', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('pessoaParteId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"ParteInteressada Postman\",\n  \"email\": \"parte.interessada.{{$timestamp}}@example.com\",\n  \"cpf\": \"{{cpfParteInteressada}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/pessoas"
+          }
+        },
+        {
+          "name": "Consultar pessoa por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pessoas/{{pessoaParteId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Pessoa encontrada', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pesquisar pessoas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pessoas?nome=Postman&cpf={{cpfParteInteressada}}&status=ATIVO&page=0&size=20&sort=id,asc"
+          }
+        },
+        {
+          "name": "Alterar pessoa com PUT",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"ParteInteressada Postman Alterado\",\n  \"email\": \"parte.interessada.{{$timestamp}}@example.com\",\n  \"cpf\": \"{{cpfParteInteressada}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/pessoas/{{pessoaParteId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Pessoa alterada', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar parte interessada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pessoaId\": \"{{pessoaParteId}}\",\n  \"telefone\": \"(11) 99999-0000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/parteInteressadas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('ParteInteressada criado', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('parteInteressadaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alterar parte interessada com PUT",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefone\": \"(11) 98888-0000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/parteInteressadas/{{parteInteressadaId}}"
+          }
+        },
+        {
+          "name": "Consultar parte interessada por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/parteInteressadas/{{parteInteressadaId}}"
+          }
+        },
+        {
+          "name": "Pesquisar parte interessadas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/parteInteressadas?nome=Postman&status=ATIVO&page=0&size=20&sort=id,asc"
+          }
+        },
+        {
+          "name": "Cadastrar pessoa do analista",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function cpf(base) { function dv(s, peso) { let soma = 0; for (const c of s) soma += Number(c) * peso--; const r = soma % 11; return r < 2 ? 0 : 11 - r; } const d1 = dv(base, 10); return base + d1 + dv(base + d1, 11); }",
+                  "let base = String(Date.now() + 7).slice(-9); if ([...base].every(c => c === base[0])) base = '123456789';",
+                  "pm.collectionVariables.set('cpfAnalista', cpf(base));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Pessoa analista criada', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('pessoaAnalistaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Vendedor Postman\",\n  \"email\": \"vendedor.{{$timestamp}}@example.com\",\n  \"cpf\": \"{{cpfAnalista}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/pessoas"
+          }
+        },
+        {
+          "name": "Cadastrar analista",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pessoaId\": \"{{pessoaAnalistaId}}\",\n  \"matricula\": \"VEN-{{$timestamp}}\",\n  \"funcao\": \"VENDEDOR\",\n  \"dataAdmissao\": \"2026-09-29\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/analistaes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Analista criado', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('analistaId', pm.response.json().id);",
+                  "pm.collectionVariables.set('matriculaAnalista', pm.response.json().matricula);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar analista por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/analistaes/{{analistaId}}"
+          }
+        },
+        {
+          "name": "Alterar analista com PUT",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"{{matriculaAnalista}}\",\n  \"funcao\": \"GERENTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/analistaes/{{analistaId}}"
+          }
+        },
+        {
+          "name": "Pesquisar analistaes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/analistaes?nome=Postman&especialidade=SEGURANCA&status=ATIVO&page=0&size=20"
+          }
+        },
+        {
+          "name": "Abrir plano de mitigação",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parteInteressadaId\": \"{{parteInteressadaId}}\",\n  \"vendedorId\": \"{{analistaId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/planoMitigacaos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Plano aberta', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('planoMitigacaoId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Adicionar item ao plano",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"riscoId\": \"{{riscoId}}\",\n  \"quantidade\": 1.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/planoMitigacaos/{{planoMitigacaoId}}/itens"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Item adicionado', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('itemPlanoId', pm.response.json().itens[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover item do plano",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/planoMitigacaos/{{planoMitigacaoId}}/itens/{{itemPlanoId}}"
+          }
+        },
+        {
+          "name": "Adicionar novamente o item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"riscoId\": \"{{riscoId}}\",\n  \"quantidade\": 1.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/planoMitigacaos/{{planoMitigacaoId}}/itens"
+          }
+        },
+        {
+          "name": "Finalizar plano de mitigação",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/planoMitigacaos/{{planoMitigacaoId}}/finalizacao"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Plano finalizada', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('FINALIZADA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar plano completo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/planoMitigacaos/{{planoMitigacaoId}}"
+          }
+        },
+        {
+          "name": "Pesquisar planos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/planoMitigacaos?status=FINALIZADA&parteInteressadaId={{parteInteressadaId}}&analistaId={{analistaId}}&page=0&size=20&sort=dataPlano,desc"
+          }
+        },
+        {
+          "name": "Abrir plano de mitigação para cancelamento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parteInteressadaId\": \"{{parteInteressadaId}}\",\n  \"vendedorId\": \"{{analistaId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/planoMitigacaos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('planoCancelamentoId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar plano aberto",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/planoMitigacaos/{{planoCancelamentoId}}/cancelamento"
+          }
+        },
+        {
+          "name": "Inativar pessoa",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INATIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/pessoas/{{pessoaParteId}}/status"
+          }
+        },
+        {
+          "name": "Reativar pessoa",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ATIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/pessoas/{{pessoaParteId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Integridade histórica",
+      "description": "Demonstra que um risco já referenciado por item de plano não pode ser excluído, preservando o histórico comercial.",
+      "item": [
+        {
+          "name": "Impedir exclusão de risco em plano",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/riscos/{{riscoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Risco histórico protegido com 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Impedir exclusão da categoria ainda utilizada",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/categorias-risco/{{categoriaId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Categoria em uso protegido com 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11 - Proteção e auditoria da autenticação",
+      "description": "Registra uma falha sem revelar se a conta existe e consulta o evento com o JWT administrativo salvo no início da coleção.",
+      "item": [
+        {
+          "name": "Login desconhecido usa resposta genérica",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"conta.inexistente.postman\",\n  \"senha\": \"senha-incorreta-postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/autenticacao/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Falha recebe 401 genérico', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "    pm.expect(pm.response.json().message).to.eql('Login ou senha inválidos');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Administrador consulta falhas auditadas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auditoria-seguranca?tipo=LOGIN_FALHA&page=0&size=20"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Auditoria administrativa responde 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Resposta não expõe login, senha ou tokens', function () {",
+                  "    const texto = pm.response.text();",
+                  "    pm.expect(texto).not.to.include('conta.inexistente.postman');",
+                  "    pm.expect(texto).not.to.include('senha-incorreta-postman');",
+                  "    pm.expect(texto).not.to.include('refreshToken');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

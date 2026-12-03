@@ -67,6 +67,19 @@ class CategoriaRiscoTest {
                 () -> categoria.getRiscos().add(novoRisco("RSK-0002")));
     }
 
+    @Test
+    void deveAlterarNome() {
+        CategoriaRisco categoria = new CategoriaRisco("Tecnológico");
+        categoria.alterarNome("Operacional");
+        assertEquals("Operacional", categoria.getNome());
+    }
+
+    @Test
+    void deveRecusarNomeEmBrancoNaAlteracao() {
+        CategoriaRisco categoria = new CategoriaRisco("Tecnológico");
+        assertThrows(IllegalArgumentException.class, () -> categoria.alterarNome("  "));
+    }
+
     private Risco novoRisco(String codigo) {
         return new Risco(
                 codigo,
