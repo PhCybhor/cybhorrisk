@@ -5,10 +5,17 @@ import com.curso.cybhorrisco.api.dto.CategoriaRiscoRequest;
 import com.curso.cybhorrisco.api.dto.CategoriaRiscoResponse;
 import com.curso.cybhorrisco.api.dto.PaginaResponse;
 import com.curso.cybhorrisco.api.dto.StatusRequest;
+import com.curso.cybhorrisco.api.exception.ApiError;
 import com.curso.cybhorrisco.api.mapper.CategoriaRiscoMapper;
 import com.curso.cybhorrisco.application.CategoriaRiscoService;
 import com.curso.cybhorrisco.domain.CategoriaRisco;
 import com.curso.cybhorrisco.domain.Status;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -26,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 
+@Tag(name = "Categorias de risco", description = "Classificação e situação dos riscos")
 @RestController
 @RequestMapping("/api/categorias-risco")
 public class CategoriaRiscoController {
@@ -38,6 +46,7 @@ public class CategoriaRiscoController {
         this.mapper = mapper;
     }
 
+    @Operation(summary = "Cadastrar categoria")
     @PostMapping
     public ResponseEntity<CategoriaRiscoResponse> cadastrar(
             @Valid @RequestBody CategoriaRiscoRequest request) {
@@ -46,11 +55,18 @@ public class CategoriaRiscoController {
         return ResponseEntity.created(location).body(mapper.toResponse(categoria));
     }
 
+    @Operation(summary = "Consultar categoria por ID")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Categoria encontrada"),
+            @ApiResponse(responseCode = "404", description = "Categoria não encontrada",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
     @GetMapping("/{id}")
     public CategoriaRiscoResponse buscarPorId(@PathVariable Long id) {
         return mapper.toResponse(service.buscarPorId(id));
     }
 
+    @Operation(summary = "Pesquisar categorias")
     @GetMapping
     public PaginaResponse<CategoriaRiscoResponse> pesquisar(
             @RequestParam(required = false) String nome,
@@ -62,6 +78,7 @@ public class CategoriaRiscoController {
                 mapper::toResponse);
     }
 
+    @Operation(summary = "Alterar categoria")
     @PutMapping("/{id}")
     public CategoriaRiscoResponse alterar(
             @PathVariable Long id,
@@ -69,6 +86,7 @@ public class CategoriaRiscoController {
         return mapper.toResponse(service.alterar(id, request.nome()));
     }
 
+    @Operation(summary = "Ativar ou inativar categoria")
     @PutMapping("/{id}/status")
     public CategoriaRiscoResponse alterarStatus(
             @PathVariable Long id,
@@ -76,6 +94,7 @@ public class CategoriaRiscoController {
         return mapper.toResponse(service.alterarStatus(id, request.status()));
     }
 
+    @Operation(summary = "Excluir categoria")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable Long id) {
         service.excluir(id);

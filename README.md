@@ -56,6 +56,8 @@ cp .env.example .env
 
 Com a aplicação iniciada, acesse <http://localhost:8080/api/health>. A resposta esperada é `OK`.
 
+A documentação OpenAPI fica em `/v3/api-docs` e `/swagger-ui.html` (desabilitada no profile `prod`).
+
 ## Modelo de domínio
 
 ```text

@@ -6,10 +6,17 @@ import com.curso.cybhorrisco.api.dto.RiscoAtualizacaoRequest;
 import com.curso.cybhorrisco.api.dto.RiscoRequest;
 import com.curso.cybhorrisco.api.dto.RiscoResponse;
 import com.curso.cybhorrisco.api.dto.StatusRequest;
+import com.curso.cybhorrisco.api.exception.ApiError;
 import com.curso.cybhorrisco.api.mapper.RiscoMapper;
 import com.curso.cybhorrisco.application.RiscoService;
 import com.curso.cybhorrisco.domain.Risco;
 import com.curso.cybhorrisco.domain.Status;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -27,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 
+@Tag(name = "Riscos", description = "Cadastro, consulta e ajuste de probabilidade")
 @RestController
 @RequestMapping("/api/riscos")
 public class RiscoController {
@@ -39,6 +47,16 @@ public class RiscoController {
         this.mapper = mapper;
     }
 
+    @Operation(summary = "Cadastrar risco")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Risco cadastrado"),
+            @ApiResponse(responseCode = "400", description = "Dados inválidos",
+                    content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "404", description = "Categoria ou área não encontrada",
+                    content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "409", description = "Código já utilizado",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
     @PostMapping
     public ResponseEntity<RiscoResponse> cadastrar(
             @Valid @RequestBody RiscoRequest request) {
@@ -51,11 +69,18 @@ public class RiscoController {
         return ResponseEntity.created(location).body(mapper.toResponse(cadastrado));
     }
 
+    @Operation(summary = "Consultar risco por ID")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Risco encontrado"),
+            @ApiResponse(responseCode = "404", description = "Risco não encontrado",
+                    content = @Content(schema = @Schema(implementation = ApiError.class)))
+    })
     @GetMapping("/{id}")
     public RiscoResponse buscarPorId(@PathVariable Long id) {
         return mapper.toResponse(service.buscarPorId(id));
     }
 
+    @Operation(summary = "Pesquisar riscos")
     @GetMapping
     public PaginaResponse<RiscoResponse> pesquisar(
             @RequestParam(required = false) String descricao,
@@ -76,6 +101,7 @@ public class RiscoController {
                 mapper::toResponse);
     }
 
+    @Operation(summary = "Alterar risco")
     @PutMapping("/{id}")
     public RiscoResponse alterar(
             @PathVariable Long id,
@@ -89,6 +115,7 @@ public class RiscoController {
                 request.areaId()));
     }
 
+    @Operation(summary = "Ativar ou inativar risco")
     @PutMapping("/{id}/status")
     public RiscoResponse alterarStatus(
             @PathVariable Long id,
@@ -96,6 +123,7 @@ public class RiscoController {
         return mapper.toResponse(service.alterarStatus(id, request.status()));
     }
 
+    @Operation(summary = "Aumentar probabilidade")
     @PostMapping("/{id}/probabilidade/aumentos")
     public RiscoResponse aumentarProbabilidade(
             @PathVariable Long id,
@@ -103,6 +131,7 @@ public class RiscoController {
         return mapper.toResponse(service.registrarOcorrencia(id, request.valor()));
     }
 
+    @Operation(summary = "Reduzir probabilidade")
     @PostMapping("/{id}/probabilidade/reducoes")
     public RiscoResponse reduzirProbabilidade(
             @PathVariable Long id,
@@ -110,6 +139,7 @@ public class RiscoController {
         return mapper.toResponse(service.mitigar(id, request.valor()));
     }
 
+    @Operation(summary = "Excluir risco")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable Long id) {
         service.excluir(id);
