@@ -30,5 +30,7 @@ Thumbs.db
 *.swp
 *~
 
-# Graphify
+# Ferramentas locais do agente (não fazem parte do curso)
+.cursor/
 graphify-out/
+

@@ -45,6 +45,19 @@ CategoriaRisco 1 ─────── N Risco
 AreaResponsavel  1 ─────── N Risco
 ```
 
+## Evolução comercial (Aula 10)
+
+Composição: `ParteInteressada` e `Analista` referenciam `Pessoa`. `PlanoMitigacao` é o análogo da venda, com itens ligados a riscos. `ContaAcesso` fica separada dos papéis de negócio.
+
+```text
+Pessoa 1 ───── 0..1 ParteInteressada
+Pessoa 1 ───── 0..1 Analista
+Pessoa 1 ───── 0..1 ContaAcesso
+ParteInteressada 1 ── N PlanoMitigacao
+Analista 1 ── N PlanoMitigacao
+PlanoMitigacao 1 ── N ItemPlanoMitigacao N ── 1 Risco
+```
+
 ## Correspondência com o projeto de referência
 
 | Projeto de referência (`suporteos2026`) | Este projeto (`cybhor-risco`) |
@@ -59,6 +72,9 @@ AreaResponsavel  1 ─────── N Risco
 | Estoque mínimo | Limite de tolerância |
 | Data de cadastro | Data de identificação |
 | CNPJ | Sigla da área |
+| `Cliente` | `ParteInteressada` |
+| `Colaborador` | `Analista` |
+| `Venda` | `PlanoMitigacao` |
 
 ## Exemplos
 
