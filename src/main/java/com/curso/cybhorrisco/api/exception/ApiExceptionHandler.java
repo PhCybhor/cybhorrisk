@@ -1,6 +1,7 @@
 package com.curso.cybhorrisco.api.exception;
 
 import com.curso.cybhorrisco.application.RecursoDuplicadoException;
+import com.curso.cybhorrisco.application.CredenciaisInvalidasException;
 import com.curso.cybhorrisco.application.RecursoEmUsoException;
 import com.curso.cybhorrisco.application.RecursoNaoEncontradoException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,6 +19,17 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    public ResponseEntity<ApiError> tratarCredenciaisInvalidas(
+            CredenciaisInvalidasException exception,
+            HttpServletRequest request) {
+        return resposta(
+                HttpStatus.UNAUTHORIZED,
+                exception.getMessage(),
+                request,
+                Map.of());
+    }
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     public ResponseEntity<ApiError> tratarNaoEncontrado(
@@ -70,9 +82,9 @@ public class ApiExceptionHandler {
                 Map.of());
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
+    @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
     public ResponseEntity<ApiError> tratarRegraInvalida(
-            IllegalArgumentException exception,
+            RuntimeException exception,
             HttpServletRequest request) {
         return resposta(
                 HttpStatus.BAD_REQUEST,
