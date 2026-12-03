@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/changes/003-area-responsavel-e-limite-tolerancia.yaml
   - include:
       file: db/changelog/changes/004-unique-nome-categoria-risco.yaml
+  - include:
+      file: db/changelog/changes/005-pessoas-partes-planos.yaml

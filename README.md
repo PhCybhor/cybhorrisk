@@ -63,6 +63,11 @@ A documentação OpenAPI fica em `/v3/api-docs` e `/swagger-ui.html` (desabilita
 ```text
 CategoriaRisco 1 ─────── N Risco
 AreaResponsavel  1 ─────── N Risco
+Pessoa 1 ───── 0..1 ParteInteressada
+Pessoa 1 ───── 0..1 Analista
+ParteInteressada 1 ── N PlanoMitigacao
+Analista 1 ── N PlanoMitigacao
+PlanoMitigacao 1 ── N ItemPlanoMitigacao N ── 1 Risco
 ```
 
 A área responsável de um risco é opcional. As classes estão no pacote `com.curso.cybhorrisco.domain`, são mapeadas com JPA e preservam as regras de negócio. O Liquibase cria e versiona o esquema; o Hibernate apenas o valida. Os profiles `dev`, `test` e `prod` usam PostgreSQL, sem H2.
@@ -74,6 +79,10 @@ Após iniciar a aplicação, estão disponíveis os cadastros, consultas por ID 
 - `http://localhost:8080/api/categorias-risco`
 - `http://localhost:8080/api/areas-responsaveis`
 - `http://localhost:8080/api/riscos`
+- `http://localhost:8080/api/pessoas`
+- `http://localhost:8080/api/partes-interessadas`
+- `http://localhost:8080/api/analistas`
+- `http://localhost:8080/api/planos-mitigacao`
 
 As listagens de categorias e riscos devolvem `PaginaResponse` (`conteudo`, `pagina`, `tamanho`, …), não um array cru. Também há `PUT`/`DELETE`, alteração de status e ajuste de probabilidade:
 
