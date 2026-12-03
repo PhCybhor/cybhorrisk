@@ -43,7 +43,9 @@ Mostre [tema-do-projeto.md](tema-do-projeto.md) e a tabela de correspondência.
 8. **Auditoria** (admin): eventos de segurança.
 9. **pgAdmin** (opcional, 30 s): bancos `cybhorrisco_*`, tabelas Liquibase — sem digitar senha em voz alta.
 
-Alternativa: Collection Runner do Postman completo.
+Alternativa: Collection Runner do Postman. Importação rápida (Import → Link):
+
+https://raw.githubusercontent.com/PhCybhor/cybhorrisk/feature/paridade-aula-08-17/postman/Cybhor-Risk-API-completa.postman_collection.json
 
 ## 5. O que abrir no código
 

@@ -43,7 +43,13 @@ Admin inicial: `INITIAL_ADMIN_ENABLED=true` só na primeira subida; depois `fals
 
 Negócio exige `Authorization: Bearer <token>` (exceto health, OpenAPI e login/refresh/logout).
 
-Postman: [postman/Cybhor-Risk-API-completa.postman_collection.json](postman/Cybhor-Risk-API-completa.postman_collection.json)
+## Postman (importação rápida)
+
+No Postman: **Import → Link** e cole a URL do JSON:
+
+https://raw.githubusercontent.com/PhCybhor/cybhorrisk/feature/paridade-aula-08-17/postman/Cybhor-Risk-API-completa.postman_collection.json
+
+Arquivo local: [postman/Cybhor-Risk-API-completa.postman_collection.json](postman/Cybhor-Risk-API-completa.postman_collection.json) (Import → File). Ajuste `adminPassword` para a senha do `.env`.
 
 ## Testes
 
