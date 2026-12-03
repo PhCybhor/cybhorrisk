@@ -12,6 +12,8 @@ import com.curso.cybhorrisco.repository.ParteInteressadaRepository;
 import com.curso.cybhorrisco.repository.AnalistaRepository;
 import com.curso.cybhorrisco.repository.RiscoRepository;
 import com.curso.cybhorrisco.repository.PlanoMitigacaoRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -21,6 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -29,13 +33,16 @@ public class PlanoMitigacaoService {
     private final ParteInteressadaRepository parteInteressadaRepository;
     private final AnalistaRepository analistaRepository;
     private final RiscoRepository riscoRepository;
+    private final EntityManager entityManager;
 
     public PlanoMitigacaoService(PlanoMitigacaoRepository repository, ParteInteressadaRepository parteInteressadaRepository,
-                        AnalistaRepository analistaRepository, RiscoRepository riscoRepository) {
+                        AnalistaRepository analistaRepository, RiscoRepository riscoRepository,
+                        EntityManager entityManager) {
         this.repository = repository;
         this.parteInteressadaRepository = parteInteressadaRepository;
         this.analistaRepository = analistaRepository;
         this.riscoRepository = riscoRepository;
+        this.entityManager = entityManager;
     }
 
     @Transactional
@@ -70,10 +77,19 @@ public class PlanoMitigacaoService {
     public PlanoMitigacao finalizar(Long id) {
         PlanoMitigacao planoMitigacao = buscarEntidade(id);
         validarParticipantes(planoMitigacao.getParteInteressada(), planoMitigacao.getVendedor());
-        for (ItemPlanoMitigacao item : planoMitigacao.getItens()) {
-            if (item.getRisco().getStatus() != Status.ATIVO)
+
+        List<ItemPlanoMitigacao> itensOrdenados = planoMitigacao.getItens().stream()
+                .sorted(Comparator.comparing(item -> item.getRisco().getId()))
+                .toList();
+
+        for (ItemPlanoMitigacao item : itensOrdenados) {
+            Risco risco = item.getRisco();
+            entityManager.refresh(risco, LockModeType.PESSIMISTIC_WRITE);
+
+            if (risco.getStatus() != Status.ATIVO) {
                 throw new IllegalArgumentException("Todos os riscos do plano de mitigação devem estar ativos");
-            item.getRisco().mitigar(item.getQuantidade());
+            }
+            risco.mitigar(item.getQuantidade());
         }
         planoMitigacao.finalizar();
         return planoMitigacao;

@@ -7,6 +7,8 @@ import com.curso.cybhorrisco.domain.Status;
 import com.curso.cybhorrisco.repository.AreaResponsavelRepository;
 import com.curso.cybhorrisco.repository.CategoriaRiscoRepository;
 import com.curso.cybhorrisco.repository.RiscoRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -24,14 +26,17 @@ public class RiscoService {
     private final RiscoRepository riscoRepository;
     private final CategoriaRiscoRepository categoriaRepository;
     private final AreaResponsavelRepository areaRepository;
+    private final EntityManager entityManager;
 
     public RiscoService(
             RiscoRepository riscoRepository,
             CategoriaRiscoRepository categoriaRepository,
-            AreaResponsavelRepository areaRepository) {
+            AreaResponsavelRepository areaRepository,
+            EntityManager entityManager) {
         this.riscoRepository = riscoRepository;
         this.categoriaRepository = categoriaRepository;
         this.areaRepository = areaRepository;
+        this.entityManager = entityManager;
     }
 
     @Transactional
@@ -68,6 +73,7 @@ public class RiscoService {
     @Transactional
     public Risco registrarOcorrencia(Long id, BigDecimal incremento) {
         Risco risco = buscarEntidade(id);
+        entityManager.refresh(risco, LockModeType.PESSIMISTIC_WRITE);
         risco.registrarOcorrencia(incremento);
         return risco;
     }
@@ -75,6 +81,7 @@ public class RiscoService {
     @Transactional
     public Risco mitigar(Long id, BigDecimal reducao) {
         Risco risco = buscarEntidade(id);
+        entityManager.refresh(risco, LockModeType.PESSIMISTIC_WRITE);
         risco.mitigar(reducao);
         return risco;
     }
